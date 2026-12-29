@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daftar Desk</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Daftar <b>Desk</b></div>
+    <nav class="nav" aria-label="التنقل الرئيسي">
+      <button type="button" class="navbtn active" data-page="dashboard" data-i18n="nav_dashboard">الرئيسية</button>
+      <button type="button" class="navbtn" data-page="merchants" data-i18n="nav_merchants">حسابات التجار</button>
+      <button type="button" class="navbtn" data-page="accounts" data-i18n="nav_accounts">كشف الحساب</button>
+      <button type="button" class="navbtn" data-page="expenses" data-i18n="nav_expenses">كارت المصاريف</button>
+      <button type="button" class="navbtn" data-page="settings" data-i18n="nav_settings">النسخ الاحتياطي</button>
+    </nav>
+    <div class="topbar-actions">
+      <select id="lang-switcher" class="field" style="width:auto;min-width:110px;" aria-label="Language">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+      </select>
+      <button type="button" id="pending-alert-btn" class="pending-topbar-btn" style="display:none;">
+        ⚠️ <span data-i18n="pending">معلقة</span> (<span id="pending-alert-count">0</span>)
+      </button>
+      <button type="button" id="open-merchant-payment" class="merchant-payment-topbar-btn" data-i18n="merchant_payment">دفعة تجار</button>
+      <button type="button" id="open-activity-log" class="activity-topbar-btn" data-i18n="activity_log">سجل النشاط</button>
+      <button type="button" id="open-transaction" class="primary" data-i18n="record_tx">+ Record Transaction</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="dashboard" class="page active">
+      <div id="dashboard-stats" class="stats"></div>
+
+      <div class="dashboard-grid">
+        <aside class="panel">
+          <div class="panel-title">
+            <h2 data-i18n="merchants_title">التجار</h2>
+            <div class="panel-title-actions">
+              <button type="button" id="add-merchant" data-i18n="add_merchant_short">+ تاجر</button>
+            </div>
+          </div>
+          <input id="merchant-search" class="field" type="search" placeholder="ابحث عن تاجر..." />
+          <div id="merchant-list"></div>
+        </aside>
+
+        <section class="panel">
+          <div class="panel-title">
+            <h2 data-i18n="transactions_title">المعاملات</h2>
+            <div class="panel-title-actions">
+              <span id="tx-count" class="muted">0 عملية</span>
+              <button type="button" id="open-daily-tx-report" data-i18n="daily_report">تقرير اليوم</button>
+              <button type="button" id="open-merchants-report" data-i18n="merchants_report">تقرير التجار</button>
+              <button type="button" id="export-transactions" data-i18n="export_csv">تصدير CSV</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <input id="tx-search" class="field" type="search" placeholder="بحث بتاجر أو جهة أو عميل أو ملاحظة..." />
+            <select id="period-filter" class="field">
+              <option value="all">كل الفترات</option>
+              <option value="today">اليوم</option>
+              <option value="week">آخر 7 أيام</option>
+              <option value="month">هذا الشهر</option>
+              <option value="year">هذه السنة</option>
+            </select>
+            <button type="button" id="open-transaction-inline" class="primary" onclick="document.getElementById('open-transaction').click()">+ معاملة</button>
+          </div>
+
+          <div id="transactions-table-container" class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>التاجر</th>
+                  <th>الجهة</th>
+                  <th>الاتجاه</th>
+                  <th>المبلغ</th>
+                  <th>النسبة</th>
+                  <th>الصافي</th>
+                  <th>الحالة</th>
+                  <th>الحركة</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="transactions-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="merchants" class="page">
+      <div class="panel">
+        <div class="panel-title">
+          <h2 data-i18n="merchants_accounts">حسابات التجار</h2>
+          <div class="panel-title-actions">
+            <button type="button" id="add-merchant-2" data-i18n="add_merchant">+ إضافة تاجر</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <input id="merchants-page-search" class="field" type="search" placeholder="بحث باسم التاجر..." />
+          <select id="merchants-balance-filter" class="field">
+            <option value="all">كل الأرصدة</option>
+            <option value="receivable">لينا عندهم</option>
+            <option value="payable">علينا ليهم</option>
+            <option value="settled">متصفي</option>
+          </select>
+          <button type="button" id="open-merchants-report-2" onclick="document.getElementById('open-merchants-report').click()">تقرير التجار</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التاجر</th>
+                <th>الرصيد الافتتاحي</th>
+                <th>الرصيد الحالي</th>
+                <th>الحالة</th>
+                <th>معاملات معلقة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="merchants-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="accounts" class="page">
+      <div class="panel">
+        <div class="panel-title">
+          <h2 data-i18n="account_statement">كشف حساب تاجر</h2>
+          <div class="panel-title-actions">
+            <button type="button" id="open-account-whatsapp">ملخص واتساب</button>
+            <button type="button" id="export-account">تصدير Excel</button>
+          </div>
+        </div>
+
+        <div class="toolbar account-toolbar">
+          <select id="account-merchant" class="field">
+            <option value="">اختر التاجر</option>
+          </select>
+          <input id="account-search" class="field" type="search" placeholder="بحث داخل كشف الحساب..." />
+          <input id="account-date-from" class="field" type="date" title="من تاريخ" />
+          <input id="account-date-to" class="field" type="date" title="إلى تاريخ" />
+          <button type="button" id="clear-account-dates">إلغاء الفترة</button>
+        </div>
+
+        <div class="as-of-bar">
+          <div class="as-of-label">
+            <strong>رصيد حتى تاريخ محدد (As-Of Balance)</strong>
+            <span id="as-of-description" class="muted">الرصيد الحالي الكلي (شامل كل المعاملات المعتمدة)</span>
+          </div>
+          <div class="as-of-controls">
+            <input id="account-as-of-date" class="field" type="date" title="رصيد حتى نهاية تاريخ" />
+            <button type="button" id="as-of-yesterday" class="as-of-quick-btn">حتى أمس</button>
+            <button type="button" id="as-of-day-before" class="as-of-quick-btn">حتى أول أمس</button>
+            <button type="button" id="as-of-now" class="as-of-quick-btn active-as-of">الرصيد الحالي</button>
+          </div>
+        </div>
+
+        <div id="account-pending-warning" class="pending-inline-note" style="display:none;"></div>
+        <div id="account-stats" class="stats three"></div>
+
+        <div class="table-wrap" style="margin-top:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>الجهة</th>
+                <th>النوع</th>
+                <th>الاتجاه</th>
+                <th>المبلغ</th>
+                <th>النسبة</th>
+                <th>الصافي</th>
+                <th>الرصيد التراكمي</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="account-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="expenses" class="page">
+      <div class="panel">
+        <div class="panel-title">
+          <h2 data-i18n="expenses_card">كارت المصاريف</h2>
+          <span id="expenses-total-badge" class="muted">0.00 EGP</span>
+        </div>
+
+        <div class="expense-grid">
+          <form id="expense-form" class="inner-panel">
+            <h3>إضافة مصروف</h3>
+            <label for="exp-title">البند / الوصف</label>
+            <input id="exp-title" class="field" type="text" placeholder="مثال: إيجار، كهرباء، إنترنت..." required />
+
+            <label for="exp-category">التصنيف</label>
+            <select id="exp-category" class="field">
+              <option value="تشغيلي">تشغيلي</option>
+              <option value="مرتبات">مرتبات</option>
+              <option value="تسويق">تسويق</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+
+            <label for="exp-amount">المبلغ</label>
+            <input id="exp-amount" class="field" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+
+            <label for="exp-date">التاريخ</label>
+            <input id="exp-date" class="field" type="date" required />
+
+            <button type="submit" class="primary full-btn">حفظ المصروف</button>
+          </form>
+
+          <div class="inner-panel">
+            <h3>ملخص المصاريف</h3>
+            <div id="expenses-stats" class="stats three" style="margin-top:0;"></div>
+            <p class="hint">المصاريف مسجلة بشكل مستقل عن أرصدة التجار والمعاملات.</p>
+          </div>
+        </div>
+
+        <div class="expense-record">
+          <div class="panel-title">
+            <h3>سجل المصاريف</h3>
+            <input id="expense-search" class="field" type="search" style="max-width:260px;" placeholder="بحث في المصاريف..." />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>البند</th>
+                  <th>التصنيف</th>
+                  <th>المبلغ</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="expenses-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="page">
+      <div class="panel">
+        <div class="panel-title">
+          <h2 data-i18n="backup_title">النسخ الاحتياطي والإعدادات</h2>
+        </div>
+        <div class="backup-actions">
+          <button type="button" onclick="window.DaftarBackup && window.DaftarBackup.exportBackup && window.DaftarBackup.exportBackup()">تصدير نسخة JSON</button>
+          <button type="button" onclick="document.getElementById('backup-file-input').click()">استيراد نسخة JSON</button>
+          <input id="backup-file-input" type="file" accept=".json,application/json" style="display:none;" onchange="window.DaftarBackup && window.DaftarBackup.importBackup && window.DaftarBackup.importBackup(event)" />
+        </div>
+        <p class="hint">نسخة محلية تحفظ البيانات وتأخذ نسخًا احتياطية تلقائية في المتصفح - Daftar Desk</p>
+        <div class="daily-backups-box">
+          <div class="daily-backups-head">
+            <strong>النسخ الاحتياطية اليومية التلقائية</strong>
+          </div>
+          <div id="daily-backups-list" class="daily-backups-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note">نسخة محلية تحفظ البيانات وتأخذ نسخًا احتياطية تلقائية في المتصفح - Daftar Desk</p>
+  </main>
+
+  <!-- Transaction Modal -->
+  <div id="transaction-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>تسجيل / تعديل معاملة</h2>
+        <button type="button" class="icon-btn" data-close="transaction-modal" aria-label="إغلاق">&times;</button>
+      </div>
+      <form id="transaction-form">
+        <div class="form-grid">
+          <div>
+            <label for="tx-merchant">التاجر</label>
+            <select id="tx-merchant" class="field" required>
+              <option value="">اختر التاجر</option>
+            </select>
+          </div>
+          <div>
+            <label for="tx-type">النوع</label>
+            <select id="tx-type" class="field">
+              <option value="أبليكشن">أبليكشن</option>
+              <option value="تمويل">تمويل</option>
+            </select>
+          </div>
+          <div>
+            <label for="tx-provider">الجهة</label>
+            <select id="tx-provider" class="field">
+              <option value="">اختر الجهة</option>
+            </select>
+          </div>
+          <div id="client-field" hidden>
+            <label for="tx-client">اسم العميل</label>
+            <input id="tx-client" class="field" type="text" placeholder="اسم العميل" />
+          </div>
+          <div>
+            <label for="tx-action">نوع الحركة</label>
+            <select id="tx-action" class="field">
+              <option value="تسييل">تسييل</option>
+              <option value="إيداع">إيداع</option>
+              <option value="إرسال كاش">إرسال كاش</option>
+              <option value="استلام كاش">استلام كاش</option>
+            </select>
+          </div>
+          <div>
+            <label for="tx-direction">الاتجاه</label>
+            <input type="hidden" id="tx-direction" value="receivable" />
+            <div id="tx-direction-picker" class="dir-picker">
+              <button type="button" id="tx-direction-trigger" class="dir-trigger is-receivable" aria-expanded="false">
+                <span class="dir-dot"></span>
+                <span id="tx-direction-label" class="dir-text">عند التاجر / Our Transaction</span>
+                <span class="dir-arrow">▾</span>
+              </button>
+              <div id="tx-direction-menu" class="dir-menu">
+                <button type="button" class="dir-option dir-opt-receivable active" data-value="receivable">
+                  <span class="dir-dot"></span>
+                  <span>عند التاجر / Our Transaction</span>
+                </button>
+                <button type="button" class="dir-option dir-opt-payable" data-value="payable">
+                  <span class="dir-dot"></span>
+                  <span>التاجر عندنا / Merchant Transaction</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label for="tx-amount">المبلغ</label>
+            <input id="tx-amount" class="field" type="number" step="0.01" min="0" placeholder="0.00" required />
+          </div>
+          <div id="tx-rate-container" class="full" style="position:relative;">
+            <label for="tx-rate-input">النسبة (%)</label>
+            <div style="position:relative;display:flex;align-items:center;">
+              <input id="tx-rate-input" name="tx-rate" class="field" type="number" step="0.01" placeholder="اكتب نسبة أو اختر..." autocomplete="off" style="padding-left:38px;" />
+              <input type="hidden" id="tx-rate" value="0" />
+              <button type="button" id="tx-rate-toggle" aria-label="قائمة النسب" style="position:absolute;left:8px;background:transparent;border:none;color:#cbd5e1;font-size:15px;cursor:pointer;padding:4px 6px;">▾</button>
+            </div>
+            <div id="tx-rate-menu" style="display:none;position:absolute;top:100%;right:0;left:0;z-index:50;margin-top:4px;background:#0f172a;border:1px solid #334155;border-radius:10px;max-height:210px;overflow-y:auto;box-shadow:0 12px 28px rgba(0,0,0,.45);">
+              <button type="button" class="rate-opt" data-rate="0" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;background:transparent;border:none;color:#f8fafc;cursor:pointer;text-align:right;"><span>0%</span><span style="color:#94a3b8;font-size:12px;">افتراضي</span></button>
+              <button type="button" class="rate-opt" data-rate="1" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;background:transparent;border:none;color:#f8fafc;cursor:pointer;text-align:right;"><span>1%</span></button>
+              <button type="button" class="rate-opt" data-rate="2" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;background:transparent;border:none;color:#f8fafc;cursor:pointer;text-align:right;"><span>2%</span></button>
+              <button type="button" class="rate-opt" data-rate="2.5" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;background:transparent;border:none;color:#f8fafc;cursor:pointer;text-align:right;"><span>2.5%</span></button>
+              <button type="button" class="rate-opt" data-rate="3" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;background:transparent;border:none;color:#f8fafc;cursor:pointer;text-align:right;"><span>3%</span></button>
+              <button type="button" class="rate-opt" data-rate="4" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;background:transparent;border:none;color:#f8fafc;cursor:pointer;text-align:right;"><span>4%</span></button>
+              <button type="button" class="rate-opt" data-rate="5" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;background:transparent;border:none;color:#f8fafc;cursor:pointer;text-align:right;"><span>5%</span></button>
+              <button type="button" class="rate-opt" data-rate="6" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;background:transparent;border:none;color:#f8fafc;cursor:pointer;text-align:right;"><span>6%</span></button>
+              <button type="button" class="rate-opt" data-rate="7" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;background:transparent;border:none;color:#f8fafc;cursor:pointer;text-align:right;"><span>7%</span></button>
+              <button type="button" class="rate-opt" data-rate="8" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;background:transparent;border:none;color:#f8fafc;cursor:pointer;text-align:right;"><span>8%</span></button>
+              <button type="button" class="rate-opt" data-rate="9" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;background:transparent;border:none;color:#f8fafc;cursor:pointer;text-align:right;"><span>9%</span></button>
+              <button type="button" class="rate-opt" data-rate="10" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;background:transparent;border:none;color:#f8fafc;cursor:pointer;text-align:right;"><span>10%</span></button>
+              <button type="button" class="rate-opt" data-rate="12" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;background:transparent;border:none;color:#f8fafc;cursor:pointer;text-align:right;"><span>12%</span></button>
+              <button type="button" class="rate-opt" data-rate="15" style="display:flex;justify-content:space-between;width:100%;padding:9px 12px;background:transparent;border:none;color:#f8fafc;cursor:pointer;text-align:right;"><span>15%</span></button>
+            </div>
+          </div>
+          <div>
+            <label for="tx-status">الحالة</label>
+            <select id="tx-status" class="field">
+              <option value="completed">تمت الموافقة (مكتملة)</option>
+              <option value="pending">قيد الانتظار (معلقة)</option>
+            </select>
+          </div>
+          <div>
+            <label for="tx-date">التاريخ</label>
+            <input id="tx-date" class="field" type="date" required />
+          </div>
+          <div id="new-provider-container" class="full" style="display:none;">
+            <label for="new-provider">اسم جهة جديدة</label>
+            <div class="inline-input">
+              <input id="new-provider" class="field" type="text" placeholder="اكتب اسم الجهة" />
+              <button type="button" id="save-provider" style="display:none;">حفظ الجهة</button>
+            </div>
+          </div>
+          <div class="full">
+            <label for="tx-notes">ملاحظات</label>
+            <textarea id="tx-notes" class="field" rows="2" placeholder="ملاحظات إضافية..."></textarea>
+          </div>
+        </div>
+        <div id="pending-form-warning" class="pending-inline-note" style="display:none;">
+          ⚠️ المعاملات بحالة "قيد الانتظار" لا تدخل في رصيد التاجر حتى يتم اعتمادها.
+        </div>
+        <div class="net-box">
+          <span>الصافي المتوقع:</span>
+          <strong id="net-preview">0.00 EGP</strong>
+        </div>
+        <div class="modal-actions">
+          <button type="button" data-close="transaction-modal">إلغاء</button>
+          <button type="submit" class="primary">حفظ المعاملة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Merchant Payment Modal -->
+  <div id="merchant-payment-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal compact">
+      <div class="modal-head">
+        <h2>تسجيل دفعة تجار</h2>
+        <button type="button" class="icon-btn" data-close="merchant-payment-modal" aria-label="إغلاق">&times;</button>
+      </div>
+      <form id="merchant-payment-form">
+        <label for="mp-merchant">التاجر</label>
+        <select id="mp-merchant" class="field" required>
+          <option value="">اختر التاجر</option>
+        </select>
+        <label for="mp-action">نوع الدفعة</label>
+        <select id="mp-action" class="field">
+          <option value="استلام كاش">استلام كاش</option>
+          <option value="إرسال كاش">إرسال كاش</option>
+        </select>
+        <label for="mp-direction">الاتجاه</label>
+        <select id="mp-direction" class="field">
+          <option value="payable">التاجر عندنا (علينا)</option>
+          <option value="receivable">عند التاجر (لينا)</option>
+        </select>
+        <label for="mp-amount">المبلغ</label>
+        <input id="mp-amount" class="field" type="number" step="0.01" min="0" required />
+        <label for="mp-date">التاريخ</label>
+        <input id="mp-date" class="field" type="date" required />
+        <label for="mp-notes">ملاحظات</label>
+        <input id="mp-notes" class="field" type="text" placeholder="ملاحظات..." />
+        <div class="modal-actions">
+          <button type="button" data-close="merchant-payment-modal">إلغاء</button>
+          <button type="submit" class="primary">حفظ الدفعة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Pending Modal -->
+  <div id="pending-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal wide">
+      <div class="modal-head">
+        <h2>المعاملات قيد الانتظار</h2>
+        <button type="button" class="icon-btn" data-close="pending-modal" aria-label="إغلاق">&times;</button>
+      </div>
+      <p id="pending-modal-summary" class="hint"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>التاجر</th>
+              <th>الجهة</th>
+              <th>المبلغ</th>
+              <th>الصافي</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="pending-modal-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity Log Modal -->
+  <div id="activity-log-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal wide">
+      <div class="modal-head">
+        <h2>سجل النشاط والتعديلات</h2>
+        <button type="button" class="icon-btn" data-close="activity-log-modal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="toolbar">
+        <input id="activity-search" class="field" type="search" placeholder="بحث في السجل..." />
+        <select id="activity-category-filter" class="field">
+          <option value="all">كل التصنيفات</option>
+          <option value="transaction">معاملات</option>
+          <option value="merchant">تجار</option>
+          <option value="system">نظام</option>
+        </select>
+        <button type="button" id="clear-activity-log">مسح السجل</button>
+      </div>
+      <div class="panel-title" style="margin-bottom:8px;">
+        <span id="activity-log-count" class="muted">0 سجل</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الوقت</th>
+              <th>التصنيف</th>
+              <th>الإجراء</th>
+              <th>التفاصيل</th>
+            </tr>
+          </thead>
+          <tbody id="activity-log-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Report Modal -->
+  <div id="daily-tx-report-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal wide">
+      <div class="modal-head">
+        <h2>تقرير عمليات اليوم</h2>
+        <button type="button" class="icon-btn" data-close="daily-tx-report-modal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div id="daily-report-summary-stats" class="stats three"></div>
+      <div class="report-filter-bar daily-report-bar">
+        <input id="daily-report-date" class="field" type="date" />
+        <select id="daily-report-group-mode" class="field">
+          <option value="chronological">ترتيب زمني</option>
+          <option value="by-provider">تجميع حسب الجهة</option>
+        </select>
+        <input id="manager-whatsapp-phone" class="field" type="text" placeholder="رقم واتساب المدير (اختياري)" />
+        <button type="button" id="copy-daily-tx-report">نسخ التقرير</button>
+        <button type="button" id="send-daily-tx-whatsapp" class="primary">إرسال واتساب</button>
+      </div>
+      <textarea id="daily-tx-report-text" class="field report-textarea" rows="12" readonly></textarea>
+    </div>
+  </div>
+
+  <!-- Merchants Report Modal -->
+  <div id="merchants-report-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal wide">
+      <div class="modal-head">
+        <h2>تقرير أرصدة التجار</h2>
+        <button type="button" class="icon-btn" data-close="merchants-report-modal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div id="report-summary-stats" class="stats three"></div>
+      <div class="report-filter-bar">
+        <select id="report-balance-filter" class="field">
+          <option value="all">الكل</option>
+          <option value="receivable">لينا عندهم فقط</option>
+          <option value="payable">علينا ليهم فقط</option>
+          <option value="settled">المتصفية فقط</option>
+        </select>
+        <button type="button" id="copy-merchants-report">نسخ التقرير</button>
+        <button type="button" id="download-merchants-report" class="primary">تحميل TXT</button>
+      </div>
+      <textarea id="merchants-report-text" class="field report-textarea" rows="12" readonly></textarea>
+    </div>
+  </div>
+
+  <!-- Account WhatsApp Modal -->
+  <div id="account-whatsapp-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal wide">
+      <div class="modal-head">
+        <h2>ملخص كشف الحساب لواتساب</h2>
+        <button type="button" class="icon-btn" data-close="account-whatsapp-modal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div id="account-whatsapp-stats" class="stats three"></div>
+      <div class="report-filter-bar">
+        <input id="merchant-whatsapp-phone" class="field" type="text" placeholder="رقم واتساب (اختياري)" />
+        <button type="button" id="copy-account-whatsapp">نسخ الملخص</button>
+        <button type="button" id="send-account-whatsapp" class="primary">إرسال واتساب</button>
+      </div>
+      <textarea id="account-whatsapp-text" class="field report-textarea" rows="12" readonly></textarea>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="review.js"></script>
+  <script>
+    (function () {
+      const LANG_KEY = 'daftarDeskLang';
+      const EXP_KEY = 'daftarDeskExpenses';
+      const DAILY_BACKUPS_KEY = 'daftarDeskDailyBackups';
+
+      const I18N = {
+        ar: {
+          nav_dashboard: 'الرئيسية',
+          nav_merchants: 'حسابات التجار',
+          nav_accounts: 'كشف الحساب',
+          nav_expenses: 'كارت المصاريف',
+          nav_settings: 'النسخ الاحتياطي',
+          pending: 'معلقة',
+          merchant_payment: 'دفعة تجار',
+          activity_log: 'سجل النشاط',
+          record_tx: '+ Record Transaction',
+          merchants_title: 'التجار',
+          add_merchant_short: '+ تاجر',
+          transactions_title: 'المعاملات',
+          daily_report: 'تقرير اليوم',
+          merchants_report: 'تقرير التجار',
+          export_csv: 'تصدير CSV',
+          merchants_accounts: 'حسابات التجار',
+          add_merchant: '+ إضافة تاجر',
+          account_statement: 'كشف حساب تاجر',
+          expenses_card: 'كارت المصاريف',
+          backup_title: 'النسخ الاحتياطي والإعدادات'
+        },
+        en: {
+          nav_dashboard: 'Dashboard',
+          nav_merchants: 'Merchants',
+          nav_accounts: 'Statements',
+          nav_expenses: 'Expenses',
+          nav_settings: 'Backups',
+          pending: 'Pending',
+          merchant_payment: 'Merchant Payment',
+          activity_log: 'Activity Log',
+          record_tx: '+ Record Transaction',
+          merchants_title: 'Merchants',
+          add_merchant_short: '+ Merchant',
+          transactions_title: 'Transactions',
+          daily_report: 'Daily Report',
+          merchants_report: 'Merchants Report',
+          export_csv: 'Export CSV',
+          merchants_accounts: 'Merchants Accounts',
+          add_merchant: '+ Add Merchant',
+          account_statement: 'Merchant Statement',
+          expenses_card: 'Expenses Card',
+          backup_title: 'Backup & Settings'
+        }
+      };
+
+      function fmtMoney(v) {
+        return Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' EGP';
+      }
+
+      function applyLang(lang) {
+        const chosen = lang === 'en' ? 'en' : 'ar';
+        document.documentElement.lang = chosen;
+        document.documentElement.dir = chosen === 'en' ? 'ltr' : 'rtl';
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (I18N[chosen][key]) el.textContent = I18N[chosen][key];
+        });
+        try { localStorage.setItem(LANG_KEY, chosen); } catch {}
+      }
+
+      function getExpenses() {
+        try {
+          const raw = localStorage.getItem(EXP_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function setExpenses(list) {
+        try { localStorage.setItem(EXP_KEY, JSON.stringify(list)); } catch {}
+      }
+
+      function getAllAppData() {
+        let deskData = { merchants: [], transactions: [] };
+        try {
+          const raw = localStorage.getItem('daftarDeskData');
+          if (raw) deskData = JSON.parse(raw);
+        } catch {}
+        return {
+          app: 'Daftar Desk',
+          exportedAt: new Date().toISOString(),
+          lang: localStorage.getItem(LANG_KEY) || 'ar',
+          daftarDeskData: deskData,
+          daftarDeskExpenses: getExpenses()
+        };
+      }
+
+      function applyImportedData(payload) {
+        if (!payload || typeof payload !== 'object') return false;
+        const deskData = payload.daftarDeskData || (Array.isArray(payload.merchants) ? payload : null);
+        if (deskData) {
+          localStorage.setItem('daftarDeskData', JSON.stringify(deskData));
+        }
+        if (Array.isArray(payload.daftarDeskExpenses)) {
+          setExpenses(payload.daftarDeskExpenses);
+        }
+        if (payload.lang) {
+          applyLang(payload.lang);
+        }
+        return true;
+      }
+
+      function getDailyBackups() {
+        try {
+          const raw = localStorage.getItem(DAILY_BACKUPS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function recordDailyBackup() {
+        const today = new Date().toISOString().slice(0, 10);
+        const backups = getDailyBackups();
+        const snapshot = {
+          date: today,
+          savedAt: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+          payload: getAllAppData()
+        };
+        const idx = backups.findIndex(b => b.date === today);
+        if (idx >= 0) backups[idx] = snapshot;
+        else backups.unshift(snapshot);
+        const trimmed = backups.slice(0, 14);
+        try { localStorage.setItem(DAILY_BACKUPS_KEY, JSON.stringify(trimmed)); } catch {}
+        return trimmed;
+      }
+
+      function renderDailyBackups() {
+        const container = document.getElementById('daily-backups-list');
+        if (!container) return;
+        const backups = getDailyBackups();
+        if (!backups.length) {
+          container.innerHTML = '<p class="muted">لا توجد نسخ يومية محفوظة بعد.</p>';
+          return;
+        }
+        container.innerHTML = backups.map((b, i) => `
+          <div class="daily-backup-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.08);">
+            <div>
+              <strong>${b.date}</strong>
+              <span class="muted" style="margin-right:8px;">${b.savedAt || ''}</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" data-restore-backup="${i}">استعادة</button>
+              <button type="button" data-download-backup="${i}">تحميل</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      window.DaftarBackup = {
+        exportBackup() {
+          const payload = getAllAppData();
+          recordDailyBackup();
+          renderDailyBackups();
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const stamp = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = `daftar-desk-backup-${stamp}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        },
+        importBackup(event) {
+          const file = event?.target?.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || '{}'));
+              if (!applyImportedData(parsed)) {
+                alert('ملف النسخة الاحتياطية غير صالح.');
+                return;
+              }
+              recordDailyBackup();
+              alert('تم استيراد النسخة الاحتياطية بنجاح. سيتم تحديث الصفحة.');
+              location.reload();
+            } catch {
+              alert('تعذر قراءة ملف JSON.');
+            }
+          };
+          reader.readAsText(file, 'utf-8');
+          event.target.value = '';
+        }
+      };
+
+      function renderExpenses() {
+        const body = document.getElementById('expenses-body');
+        const stats = document.getElementById('expenses-stats');
+        const badge = document.getElementById('expenses-total-badge');
+        if (!body) return;
+
+        const q = (document.getElementById('expense-search')?.value || '').trim().toLowerCase();
+        const all = getExpenses();
+        const filtered = all.filter(e =>
+          !q ||
+          String(e.title || '').toLowerCase().includes(q) ||
+          String(e.category || '').toLowerCase().includes(q)
+        );
+
+        const total = all.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const monthPrefix = new Date().toISOString().slice(0, 7);
+        const monthTotal = all
+          .filter(e => String(e.date || '').startsWith(monthPrefix))
+          .reduce((s, e) => s + Number(e.amount || 0), 0);
+
+        if (badge) badge.textContent = fmtMoney(total);
+        if (stats) {
+          stats.innerHTML = `
+            <div class="stat"><div class="stat-label">إجمالي المصاريف</div><div class="stat-value" style="color:#ff424f">${fmtMoney(total)}</div></div>
+            <div class="stat"><div class="stat-label">مصاريف الشهر</div><div class="stat-value" style="color:#ffdf00">${fmtMoney(monthTotal)}</div></div>
+            <div class="stat"><div class="stat-label">عدد البنود</div><div class="stat-value" style="color:#16baff">${all.length}</div></div>
+          `;
+        }
+
+        body.innerHTML = filtered.length ? filtered.map(e => `
+          <tr>
+            <td>${e.date || '-'}</td>
+            <td>${e.title || '-'}</td>
+            <td>${e.category || '-'}</td>
+            <td>${fmtMoney(e.amount)}</td>
+            <td class="actions">
+              <button type="button" class="icon-action delete-btn" data-exp-del="${e.id}" title="حذف">🗑️</button>
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="5" class="empty">لا توجد مصاريف مسجلة.</td></tr>';
+      }
+
+      function renderMerchantsTable() {
+        const body = document.getElementById('merchants-table-body');
+        if (!body) return;
+
+        let data = { merchants: [], transactions: [] };
+        try {
+          const savedRaw = localStorage.getItem('daftarDeskData');
+          if (savedRaw) data = JSON.parse(savedRaw);
+        } catch {}
+
+        const merchants = Array.isArray(data.merchants) ? data.merchants : [];
+        const txs = Array.isArray(data.transactions) ? data.transactions : [];
+
+        const q = (document.getElementById('merchants-page-search')?.value || '').trim().toLowerCase();
+        const filterMode = document.getElementById('merchants-balance-filter')?.value || 'all';
+
+        const rows = merchants.map(m => {
+          const openBal = Number(m.openingBalance || 0);
+          let bal = openBal;
+          let pendingCount = 0;
+
+          txs.filter(t => String(t.merchantId) === String(m.id)).forEach(t => {
+            if (t.status !== 'completed') { pendingCount++; return; }
+            const amt = Number(t.amount || 0);
+            const rawRate = Number(t.rate || 0);
+            const action = String(t.action || '');
+            const effRate = action.includes('كاش') ? 0 : (action.includes('تسييل') ? -Math.abs(rawRate) : rawRate);
+            const net = Math.round((amt * (1 + effRate / 100) + Number.EPSILON) * 100) / 100;
+            bal = Math.round((bal + (t.direction === 'receivable' ? net : -net) + Number.EPSILON) * 100) / 100;
+          });
+
+          return { m, openBal, bal, pendingCount };
+        }).filter(({ m, bal }) => {
+          if (q && !String(m.name || '').toLowerCase().includes(q)) return false;
+          if (filterMode === 'receivable') return bal > 0;
+          if (filterMode === 'payable') return bal < 0;
+          if (filterMode === 'settled') return bal === 0;
+          return true;
+        });
+
+        body.innerHTML = rows.length ? rows.map(({ m, openBal, bal, pendingCount }) => {
+          const statusTxt = bal > 0 ? '<span class="status-pending">لينا عنده</span>' : bal < 0 ? '<span class="status-completed">علينا ليه</span>' : 'متصفي';
+          const color = bal > 0 ? '#ffdf00' : bal < 0 ? '#ff424f' : '#ffffff';
+          return `
+            <tr>
+              <td><strong>${m.name}</strong></td>
+              <td>${fmtMoney(openBal)}</td>
+              <td style="color:${color};font-weight:800;">${fmtMoney(Math.abs(bal))}</td>
+              <td>${statusTxt}</td>
+              <td>${pendingCount}</td>
+              <td class="actions">
+                <button type="button" data-action="merchant-account" data-id="${m.id}">كشف الحساب</button>
+              </td>
+            </tr>
+          `;
+        }).join('') : '<tr><td colspan="6" class="empty">لا يوجد تجار مطابقون.</td></tr>';
+      }
+
+      window.DaftarReconcile = function (merchantId, merchantReportedBalance) {
+        let data = { merchants: [], transactions: [] };
+        try {
+          const raw = localStorage.getItem('daftarDeskData');
+          if (raw) data = JSON.parse(raw);
+        } catch {}
+
+        const merchant = (data.merchants || []).find(m => String(m.id) === String(merchantId));
+        if (!merchant) return null;
+
+        const txs = (data.transactions || []).filter(t => String(t.merchantId) === String(merchantId));
+        let systemBalance = Number(merchant.openingBalance || 0);
+        const pending = [];
+
+        txs.forEach(t => {
+          if (t.status !== 'completed') { pending.push(t); return; }
+          const amt = Number(t.amount || 0);
+          const rawRate = Number(t.rate || 0);
+          const action = String(t.action || '');
+          const effRate = action.includes('كاش') ? 0 : (action.includes('تسييل') ? -Math.abs(rawRate) : rawRate);
+          const net = Math.round((amt * (1 + effRate / 100) + Number.EPSILON) * 100) / 100;
+          systemBalance = Math.round((systemBalance + (t.direction === 'receivable' ? net : -net) + Number.EPSILON) * 100) / 100;
+        });
+
+        const reported = Number(merchantReportedBalance || 0);
+        const diff = Math.round((systemBalance - reported + Number.EPSILON) * 100) / 100;
+
+        return {
+          merchantName: merchant.name,
+          systemBalance,
+          reportedBalance: reported,
+          diff,
+          pendingCount: pending.length,
+          pendingTotalAmount: pending.reduce((s, t) => s + Number(t.amount || 0), 0),
+          last5: txs.slice(-5)
+        };
+      };
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const switcher = document.getElementById('lang-switcher');
+        let savedLang = 'ar';
+        try { savedLang = localStorage.getItem(LANG_KEY) || 'ar'; } catch {}
+        if (switcher) {
+          switcher.value = savedLang;
+          switcher.addEventListener('change', () => applyLang(switcher.value));
+        }
+        applyLang(savedLang);
+
+        const expDate = document.getElementById('exp-date');
+        if (expDate && !expDate.value) expDate.value = new Date().toISOString().slice(0, 10);
+
+        const rateInput = document.getElementById('tx-rate-input');
+        const amountInput = document.getElementById('tx-amount');
+        const actionSelect = document.getElementById('tx-action');
+        const netPreview = document.getElementById('net-preview');
+        const hiddenRate = document.getElementById('tx-rate');
+        const txForm = document.getElementById('transaction-form');
+
+        function updateNetFallback() {
+          if (!rateInput || !amountInput || !netPreview) return;
+          const amt = Number(amountInput.value || 0);
+          const rawRate = Number(rateInput.value || 0);
+          const action = String(actionSelect?.value || '');
+          const effRate = action.includes('كاش') ? 0 : (action.includes('تسييل') ? -Math.abs(rawRate) : rawRate);
+          const net = Math.round((amt * (1 + effRate / 100) + Number.EPSILON) * 100) / 100;
+          netPreview.textContent = fmtMoney(net);
+        }
+
+        function syncRateFields() {
+          if (!rateInput) return;
+          const val = String(rateInput.value ?? '').trim();
+          const num = val === '' ? 0 : Number(val);
+          if (hiddenRate) hiddenRate.value = String(isNaN(num) ? 0 : num);
+          const legacySelect = document.getElementById('tx-rate-select');
+          if (legacySelect) {
+            const exists = Array.from(legacySelect.options).some(o => String(o.value) === String(num));
+            if (!exists && val !== '') {
+              const opt = document.createElement('option');
+              opt.value = String(num);
+              opt.textContent = num + '%';
+              legacySelect.appendChild(opt);
+            }
+            legacySelect.value = String(isNaN(num) ? 0 : num);
+            legacySelect.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          updateNetFallback();
+        }
+
+        rateInput?.addEventListener('input', syncRateFields);
+        rateInput?.addEventListener('change', syncRateFields);
+        amountInput?.addEventListener('input', updateNetFallback);
+        actionSelect?.addEventListener('change', updateNetFallback);
+        txForm?.addEventListener('submit', syncRateFields, true);
+
+        const rateToggle = document.getElementById('tx-rate-toggle');
+        const rateMenu = document.getElementById('tx-rate-menu');
+
+        function closeRateMenu() {
+          if (rateMenu) rateMenu.style.display = 'none';
+        }
+
+        rateToggle?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!rateMenu) return;
+          rateMenu.style.display = rateMenu.style.display === 'block' ? 'none' : 'block';
+        });
+
+        rateInput?.addEventListener('focus', () => {
+          if (rateMenu) rateMenu.style.display = 'block';
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('#tx-rate-container')) closeRateMenu();
+        });
+
+        document.querySelectorAll('.rate-opt').forEach(opt => {
+          opt.addEventListener('mouseenter', () => { opt.style.background = '#1e293b'; });
+          opt.addEventListener('mouseleave', () => { opt.style.background = 'transparent'; });
+          opt.addEventListener('click', () => {
+            if (!rateInput) return;
+            rateInput.value = opt.getAttribute('data-rate') || '0';
+            rateInput.dispatchEvent(new Event('input', { bubbles: true }));
+            rateInput.dispatchEvent(new Event('change', { bubbles: true }));
+            syncRateFields();
+            closeRateMenu();
+          });
+        });
+
+        document.getElementById('expense-form')?.addEventListener('submit', e => {
+          e.preventDefault();
+          const title = (document.getElementById('exp-title')?.value || '').trim();
+          const category = document.getElementById('exp-category')?.value || 'تشغيلي';
+          const amount = Number(document.getElementById('exp-amount')?.value || 0);
+          const date = document.getElementById('exp-date')?.value || new Date().toISOString().slice(0, 10);
+          if (!title || amount <= 0) return;
+
+          const list = getExpenses();
+          list.unshift({ id: Date.now(), title, category, amount, date });
+          setExpenses(list);
+          e.target.reset();
+          if (expDate) expDate.value = new Date().toISOString().slice(0, 10);
+          renderExpenses();
+        });
+
+        document.getElementById('expenses-body')?.addEventListener('click', e => {
+          const btn = e.target.closest('[data-exp-del]');
+          if (!btn) return;
+          if (!confirm('هل أنت متأكد من حذف هذا المصروف؟')) return;
+          const id = btn.getAttribute('data-exp-del');
+          setExpenses(getExpenses().filter(x => String(x.id) !== String(id)));
+          renderExpenses();
+        });
+
+        document.addEventListener('click', e => {
+          const delBtn = e.target.closest('.delete-btn, [data-action*="delete"]');
+          if (!delBtn || delBtn.hasAttribute('data-exp-del')) return;
+          if (!confirm('هل أنت متأكد من الحذف؟')) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+          }
+        }, true);
+
+        document.getElementById('daily-backups-list')?.addEventListener('click', e => {
+          const restoreBtn = e.target.closest('[data-restore-backup]');
+          const dlBtn = e.target.closest('[data-download-backup]');
+          const backups = getDailyBackups();
+          if (restoreBtn) {
+            const idx = Number(restoreBtn.getAttribute('data-restore-backup'));
+            const item = backups[idx];
+            if (!item) return;
+            if (!confirm(`استعادة النسخة الاحتياطية بتاريخ ${item.date}؟`)) return;
+            applyImportedData(item.payload);
+            location.reload();
+          } else if (dlBtn) {
+            const idx = Number(dlBtn.getAttribute('data-download-backup'));
+            const item = backups[idx];
+            if (!item) return;
+            const blob = new Blob([JSON.stringify(item.payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `daftar-desk-backup-${item.date}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+          }
+        });
+
+        document.getElementById('expense-search')?.addEventListener('input', renderExpenses);
+        document.getElementById('merchants-page-search')?.addEventListener('input', renderMerchantsTable);
+        document.getElementById('merchants-balance-filter')?.addEventListener('change', renderMerchantsTable);
+
+        document.querySelectorAll('.navbtn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.page === 'merchants') renderMerchantsTable();
+            if (btn.dataset.page === 'expenses') renderExpenses();
+            if (btn.dataset.page === 'settings') { recordDailyBackup(); renderDailyBackups(); }
+          });
+        });
+
+        recordDailyBackup();
+        renderDailyBackups();
+        renderExpenses();
+        renderMerchantsTable();
+      });
+    })();
+  </script>
+  <script src="safety.js"></script>
+  <script src="menu.js"></script>
+  <script src="txform.js"></script>
+  <script type="module" src="./firebase-sync.js"></script>
+</body>
+</html>
